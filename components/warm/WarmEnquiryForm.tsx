@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { site } from "@/data/site";
+import { trackEnquiryLead } from "@/lib/analytics";
 
 type Status = "idle" | "submitting" | "error";
 type Locale = "en" | "es" | "fr" | "nl" | "de";
@@ -373,6 +374,7 @@ export default function WarmEnquiryForm({
       });
       if (!res.ok) throw new Error("failed");
       setSubmitted(true);
+      trackEnquiryLead();
     } catch {
       setStatus("error");
     }

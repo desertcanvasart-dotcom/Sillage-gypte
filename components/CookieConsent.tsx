@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { ANALYTICS_CONSENT_KEY, gtag } from "@/lib/analytics";
 
 /**
  * Cookie consent banner (Google Consent Mode v2).
@@ -12,26 +13,6 @@ import Link from "next/link";
  * shows once. Declining keeps consent denied — GA then sends only
  * cookieless pings.
  */
-
-const STORAGE_KEY = "sillage-consent";
-
-/**
- * Same queue-pushing stub gtag.js reads — safe before the library loads.
- *
- * The command must reach dataLayer as an `arguments` object, exactly as the
- * canonical snippet in app/layout.tsx pushes it. gtag.js ignores a plain
- * array, so pushing `args` silently dropped every command made from here.
- */
-function gtag(...args: unknown[]) {
-  const w = window as unknown as { dataLayer?: unknown[]; gtag?: (...a: unknown[]) => void };
-  // Prefer the real gtag once the library has defined it.
-  if (typeof w.gtag === "function") {
-    w.gtag(...args);
-    return;
-  }
-  // eslint-disable-next-line prefer-rest-params
-  (w.dataLayer = w.dataLayer ?? []).push(arguments);
-}
 
 export default function CookieConsent({
   message,
@@ -52,14 +33,14 @@ export default function CookieConsent({
     // Returning visitors' stored choice is applied by the gtag init script
     // in app/layout.tsx (as the consent default, before gtag('js')), so the
     // banner only needs to show when no choice has been made yet.
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = localStorage.getItem(ANALYTICS_CONSENT_KEY);
     if (stored !== "granted" && stored !== "denied") {
       setVisible(true);
     }
   }, []);
 
   const choose = (granted: boolean) => {
-    localStorage.setItem(STORAGE_KEY, granted ? "granted" : "denied");
+    localStorage.setItem(ANALYTICS_CONSENT_KEY, granted ? "granted" : "denied");
     if (granted) {
       gtag("consent", "update", { analytics_storage: "granted" });
       // The page_view for this page already went out under the denied default,
