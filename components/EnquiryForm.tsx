@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ArrowRight, CheckIcon } from "./icons";
 import { tours } from "@/data/tours";
 import { site } from "@/data/site";
+import { trackEnquiryLead } from "@/lib/analytics";
 
 type Status = "idle" | "submitting" | "error";
 type Locale = "en" | "es" | "fr" | "nl" | "de";
@@ -215,6 +216,7 @@ export default function EnquiryForm({
       });
       if (!res.ok) throw new Error("Request failed");
       setSubmitted(true);
+      trackEnquiryLead();
     } catch {
       setStatus("error");
     }
